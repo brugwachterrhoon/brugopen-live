@@ -45,18 +45,20 @@ jobs:
           from pathlib import Path
           p = Path('notices.json')
           data = json.loads(p.read_text(encoding='utf-8'))
-          # BAS 216/2026 contains a separate "passage opportunities" section.
-          # The scraper previously carried that section's state backwards/forwards
-          # and marked the full 07:00-19:00 closure as open. Keep the closure rows;
-          # discard only those incorrectly broad positive overrides.
+          # BAS 216/2026 has separate span-closure and passage-opportunity sections.
+          # The scraper incorrectly carries the passage state into unrelated ranges.
+          # Keep only the two explicit, narrow passage windows in this notice.
+          valid_passages = {
+              ('2026-12-11', 150, 180),
+              ('2026-12-13', 240, 420),
+          }
           data = [r for r in data if not (
               r.get('bridge') == 'Botlekbrug'
               and r.get('source') == 'https://pin.portofrotterdam.com/node/16860'
               and r.get('open') is True
-              and r.get('startMin') == 420
-              and r.get('endMin') == 1140
+              and (r.get('startDate'), r.get('startMin'), r.get('endMin')) not in valid_passages
           )]
-          p.write_text(json.dumps(data, ensure_ascii=False, indent=2) + '\\n', encoding='utf-8')
+          p.write_text(json.dumps(data, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
           PY
 
       - name: Commit changed notices
