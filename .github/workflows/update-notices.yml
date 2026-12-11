@@ -38,6 +38,27 @@ jobs:
           p.write_text(json.dumps(data, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
           PY
 
+      - name: Correct Botlekbrug BAS 216/2026 passage-window parsing
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          p = Path('notices.json')
+          data = json.loads(p.read_text(encoding='utf-8'))
+          # BAS 216/2026 contains a separate "passage opportunities" section.
+          # The scraper previously carried that section's state backwards/forwards
+          # and marked the full 07:00-19:00 closure as open. Keep the closure rows;
+          # discard only those incorrectly broad positive overrides.
+          data = [r for r in data if not (
+              r.get('bridge') == 'Botlekbrug'
+              and r.get('source') == 'https://pin.portofrotterdam.com/node/16860'
+              and r.get('open') is True
+              and r.get('startMin') == 420
+              and r.get('endMin') == 1140
+          )]
+          p.write_text(json.dumps(data, ensure_ascii=False, indent=2) + '\\n', encoding='utf-8')
+          PY
+
       - name: Commit changed notices
         run: |
           if git diff --quiet -- notices.json; then
