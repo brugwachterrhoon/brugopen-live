@@ -21,16 +21,6 @@
   },
   {
     "bridge": "Botlekbrug",
-    "startDate": "2026-12-09",
-    "endDate": "2026-12-09",
-    "startMin": 420,
-    "endMin": 720,
-    "open": true,
-    "priority": 100,
-    "source": "https://pin.portofrotterdam.com/node/16860"
-  },
-  {
-    "bridge": "Botlekbrug",
     "startDate": "2026-12-10",
     "endDate": "2026-12-10",
     "startMin": 420,
